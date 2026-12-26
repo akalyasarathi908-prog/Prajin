@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prajin | Our 2027</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -13,27 +14,41 @@ body{
   background:#fff;
   color:#393333;
 }
-header{
+header{text-align:center;padding:30px 15px 15px}
+h1{font-size:34px;font-weight:normal;margin:8px 0;letter-spacing:2px}
+.subtitle{color:#a58b8b;font-size:14px;line-height:1.7}
+main{max-width:750px;margin:auto;padding:15px}
+
+/* Welcome page */
+#welcomeScreen{
+  min-height:75vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
   text-align:center;
-  padding:38px 15px 24px;
+  padding:25px 15px;
 }
-h1{
-  font-size:34px;
-  font-weight:normal;
-  margin:8px 0;
-  letter-spacing:2px;
+.welcome-photo{
+  width:180px;
+  height:180px;
+  object-fit:cover;
+  object-position:center top;
+  border-radius:50%;
+  margin-bottom:22px;
+  border:4px solid #f5eaea;
 }
-.subtitle{color:#a58b8b;font-size:14px}
-main{max-width:950px;margin:auto;padding:15px}
-.month{
-  margin:28px 0 35px;
-}
+#welcomeScreen h1{font-size:32px}
+.welcome-text{color:#a58b8b;margin:12px 0 25px;line-height:1.8}
+
+/* Calendar */
+#calendarView{display:none}
 .month h2{
-  font-size:22px;
+  font-size:23px;
   font-weight:normal;
   text-align:center;
   color:#987777;
-  margin-bottom:16px;
+  margin:20px 0;
 }
 .days{
   display:grid;
@@ -57,15 +72,22 @@ main{max-width:950px;margin:auto;padding:15px}
   font-size:15px;
 }
 .day:hover{background:#fbf2f2}
-.day.selected{background:#f4e5e5;border-color:#c99e9e}
 .day.locked{color:#c9c2c2;background:#fafafa;cursor:not-allowed}
 .day.has-message:after{
   content:"♥️";
   display:block;
   color:#c58c98;
-  font-size:10px;
+  font-size:11px;
   margin-top:4px;
 }
+.month-navigation{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:20px 0;
+}
+.month-navigation button:disabled{opacity:.3;cursor:not-allowed}
+
 #messagePanel{
   display:none;
   max-width:650px;
@@ -100,6 +122,7 @@ button.action{
   color:white;
   cursor:pointer;
   margin:8px 4px;
+  font-family:Georgia,serif;
 }
 button.secondary{background:#eee5e5;color:#665252}
 #adminArea{
@@ -119,6 +142,7 @@ button.secondary{background:#eee5e5;color:#665252}
 }
 #status{text-align:center;color:#987777;font-size:13px}
 footer{text-align:center;padding:35px;color:#b49b9b;font-size:13px}
+
 @media(max-width:500px){
   h1{font-size:28px}
   .days{gap:4px}
@@ -127,61 +151,95 @@ footer{text-align:center;padding:35px;color:#b49b9b;font-size:13px}
 }
 </style>
 </head>
+
 <body>
 
-<header>
-  <img src="Prajin-memory.jpg" alt="Prajin"
-style="width:150px;height:150px;object-fit:cover;object-position:top center;border-radius:50%;margin-bottom:15px;">
-  <h1>Our 2027</h1>
-  <div class="subtitle">365 little days, one beautiful love story</div>
-</header>
+<!-- Welcome page -->
+<main id="welcomeScreen">
+  <img class="welcome-photo" src="Prajin-memory.jpg" alt="Prajin">
 
-<main>
+  <h1>A Little World for Prajin ♡</h1>
+
+  <div class="welcome-text">
+    365 days • 365 little memories<br>
+    Every day is special because of you.
+  </div>
+
+  <button class="action" onclick="openCalendar()">
+    Open Our Calendar ♡
+  </button>
+
+  <p id="status">Loading our little world...</p>
+</main>
+
+<!-- Calendar page -->
+<main id="calendarView">
+
+  <header>
+    <h1>Our 2027 ♡</h1>
+    <div class="subtitle">365 little days, one beautiful love story</div>
+  </header>
+
+  <div class="month-navigation">
+    <button class="action secondary" id="prevMonth" onclick="changeMonth(-1)">
+      ← Previous
+    </button>
+
+    <button class="action secondary" id="nextMonth" onclick="changeMonth(1)">
+      Next →
+    </button>
+  </div>
+
   <div id="calendar"></div>
 
   <section id="messagePanel">
     <div id="selectedDate"></div>
     <div id="messageText">A little memory for this day...</div>
+
     <div id="editor" style="display:none">
       <textarea id="messageInput" placeholder="Write your message here..."></textarea>
       <br>
       <button class="action" onclick="saveMessage()">Save message ♡</button>
     </div>
+
     <div id="readOnlyNote" class="subtitle">
       A little memory, just for you ♡
     </div>
+
     <br>
     <button class="action secondary" onclick="closeMessage()">Close</button>
   </section>
 
   <section id="adminArea">
     <h3 style="font-weight:normal;text-align:center">Your private editor ♡</h3>
+
     <div id="loginForm">
       <input id="email" type="email" placeholder="Your email">
       <input id="password" type="password" placeholder="Your password">
       <button class="action" onclick="login()">Login</button>
     </div>
+
     <button id="logoutButton" class="action secondary"
       style="display:none" onclick="logout()">Logout</button>
+
     <p id="loginStatus"></p>
   </section>
 
   <p style="text-align:center">
     <button class="action secondary" onclick="showAdmin()">Private editor</button>
+    <button class="action secondary" onclick="showWelcome()">Home ♡</button>
   </p>
-  <p id="status">Loading our calendar...</p>
+
 </main>
 
 <footer>Made with love ♡ Prajin & Akalya</footer>
 
 <script>
-// 1. Paste your Supabase Project URL between the quotes.
-const SUPABASE_URL = "https://dmnryyngzctrtkuebtbx.supabase.co";
 
-// 2. Paste your Supabase Publishable key between the quotes.
+// Supabase settings
+const SUPABASE_URL = "https://dmnryyngzctrtkuebtbx.supabase.co/rest/v1/";
 const SUPABASE_KEY = "sb_publishable_0YOzV_uKLSMiRjpVuPSUJw_7CGvWb-X";
 
-// Keep true while testing. Change to false when ready.
 const TEST_MODE = true;
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -189,11 +247,13 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let messages = {};
 let selectedKey = "";
 let isAdmin = false;
+let currentMonth = 0;
 
 const monthNames = [
   "January","February","March","April","May","June",
   "July","August","September","October","November","December"
 ];
+
 const weekdays = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
 function dateKey(year, month, day){
@@ -203,96 +263,144 @@ function dateKey(year, month, day){
 
 function isUnlocked(key){
   if(TEST_MODE) return true;
+
   const now = new Date();
   const today = dateKey(now.getFullYear(),now.getMonth(),now.getDate());
+
   return key <= today;
 }
 
+// Welcome page to calendar
+function openCalendar(){
+  document.getElementById("welcomeScreen").style.display = "none";
+  document.getElementById("calendarView").style.display = "block";
+  buildCalendar();
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// Calendar to welcome page
+function showWelcome(){
+  document.getElementById("calendarView").style.display = "none";
+  document.getElementById("welcomeScreen").style.display = "flex";
+  closeMessage();
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// Previous / Next month
+function changeMonth(amount){
+  currentMonth += amount;
+
+  if(currentMonth < 0) currentMonth = 0;
+  if(currentMonth > 11) currentMonth = 11;
+
+  closeMessage();
+  buildCalendar();
+}
+
+// Build only one month
 function buildCalendar(){
   const calendar = document.getElementById("calendar");
   calendar.innerHTML = "";
 
-  for(let month=0;month<12;month++){
-    const section = document.createElement("section");
-    section.className = "month";
+  const section = document.createElement("section");
+  section.className = "month";
 
-    const heading = document.createElement("h2");
-    heading.textContent = monthNames[month];
-    section.appendChild(heading);
+  const heading = document.createElement("h2");
+  heading.textContent = monthNames[currentMonth] + " 2027 ♡";
+  section.appendChild(heading);
 
-    const grid = document.createElement("div");
-    grid.className = "days";
+  const grid = document.createElement("div");
+  grid.className = "days";
 
-    weekdays.forEach(name=>{
-      const label = document.createElement("div");
-      label.className = "weekday";
-      label.textContent = name;
-      grid.appendChild(label);
-    });
+  weekdays.forEach(name=>{
+    const label = document.createElement("div");
+    label.className = "weekday";
+    label.textContent = name;
+    grid.appendChild(label);
+  });
 
-    const firstDay = new Date(2027,month,1).getDay();
-    for(let i=0;i<firstDay;i++){
-      grid.appendChild(document.createElement("div"));
-    }
+  const firstDay = new Date(2027,currentMonth,1).getDay();
 
-    const totalDays = new Date(2027,month+1,0).getDate();
-
-    for(let day=1;day<=totalDays;day++){
-      const key = dateKey(2027,month,day);
-      const button = document.createElement("button");
-      button.className = "day";
-      button.textContent = day;
-
-      if(!isUnlocked(key)){
-        button.classList.add("locked");
-        button.textContent = day + " 🔒";
-        button.disabled = true;
-      }else{
-        button.onclick = ()=>openMessage(key);
-      }
-
-      if(messages[key] && messages[key].trim()){
-        button.classList.add("has-message");
-      }
-      grid.appendChild(button);
-    }
-
-    section.appendChild(grid);
-    calendar.appendChild(section);
+  for(let i=0;i<firstDay;i++){
+    grid.appendChild(document.createElement("div"));
   }
+
+  const totalDays = new Date(2027,currentMonth+1,0).getDate();
+
+  for(let day=1;day<=totalDays;day++){
+    const key = dateKey(2027,currentMonth,day);
+    const button = document.createElement("button");
+
+    button.className = "day";
+    button.textContent = day;
+
+    if(!isUnlocked(key)){
+      button.classList.add("locked");
+      button.textContent = day + " 🔒";
+      button.disabled = true;
+    }else{
+      button.onclick = ()=>openMessage(key);
+    }
+
+    if(messages[key] && messages[key].trim()){
+      button.classList.add("has-message");
+    }
+
+    grid.appendChild(button);
+  }
+
+  section.appendChild(grid);
+  calendar.appendChild(section);
+
+  document.getElementById("prevMonth").disabled = currentMonth === 0;
+  document.getElementById("nextMonth").disabled = currentMonth === 11;
 }
 
+// Load saved messages
 async function loadMessages(){
   document.getElementById("status").textContent = "Loading messages...";
+
   const {data,error} = await db
     .from("daily_messages")
     .select("date_key,message");
 
   if(error){
     document.getElementById("status").textContent =
-      "Could not load messages. Please check Supabase settings.";
-    console.error(error);
+      "Could not load messages: " + error.message;
+    console.error("Load error:",error);
     return;
   }
 
   messages = {};
-  data.forEach(item=>messages[item.date_key]=item.message);
-  buildCalendar();
+
+  data.forEach(item=>{
+    messages[item.date_key] = item.message;
+  });
+
   document.getElementById("status").textContent = "Our little calendar ♡";
+  buildCalendar();
 }
 
+// Open a date
 function openMessage(key){
   if(!isUnlocked(key)) return;
+
   selectedKey = key;
+
   document.getElementById("messagePanel").style.display = "block";
   document.getElementById("selectedDate").textContent = key;
+
   document.getElementById("messageText").textContent =
     messages[key] || "A little memory for this day...";
 
   document.getElementById("editor").style.display =
     isAdmin ? "block" : "none";
+
   document.getElementById("readOnlyNote").style.display =
     isAdmin ? "none" : "block";
+
   document.getElementById("messageInput").value = messages[key] || "";
 
   document.getElementById("messagePanel").scrollIntoView({
@@ -304,10 +412,12 @@ function closeMessage(){
   document.getElementById("messagePanel").style.display = "none";
 }
 
+// Save message
 async function saveMessage(){
   if(!isAdmin || !selectedKey) return;
 
   const message = document.getElementById("messageInput").value;
+
   const {error} = await db.from("daily_messages").upsert({
     date_key:selectedKey,
     message:message,
@@ -315,21 +425,26 @@ async function saveMessage(){
   });
 
   if(error){
-    alert("Save failed. Please check your Supabase login and permissions.");
-    console.error(error);
+    alert("Save failed: " + error.message);
+    console.error("Save error:",error);
     return;
   }
 
   messages[selectedKey] = message;
+
   document.getElementById("messageText").textContent =
     message || "A little memory for this day...";
+
   buildCalendar();
   alert("Message saved ♡");
 }
 
+// Private editor
 function showAdmin(){
   const area = document.getElementById("adminArea");
+
   area.style.display = area.style.display === "block" ? "none" : "block";
+
   area.scrollIntoView({behavior:"smooth",block:"center"});
 }
 
@@ -339,6 +454,7 @@ async function login(){
   const status = document.getElementById("loginStatus");
 
   status.textContent = "Logging in...";
+
   const {error} = await db.auth.signInWithPassword({email,password});
 
   if(error){
@@ -352,12 +468,15 @@ async function logout(){
 
 async function updateLoginState(){
   const {data} = await db.auth.getSession();
+
   isAdmin = !!data.session;
 
   document.getElementById("loginForm").style.display =
     isAdmin ? "none" : "block";
+
   document.getElementById("logoutButton").style.display =
     isAdmin ? "inline-block" : "none";
+
   document.getElementById("loginStatus").textContent =
     isAdmin ? "You are logged in. You can edit messages ♡" : "";
 
@@ -368,19 +487,14 @@ db.auth.onAuthStateChange(()=>{
   setTimeout(updateLoginState,0);
 });
 
+// Start website
 async function start(){
-  if(SUPABASE_URL.includes("https://dmnryyngzctrtkuebtbx.supabase.co") ||
-     SUPABASE_KEY.includes("sb_publishable_0YOzV_uKLSMiRjpVuPSUJw_7CGvWb-X")){
-    document.getElementById("status").textContent =
-      "Add your Supabase URL and Publishable key in the code first.";
-    buildCalendar();
-    return;
-  }
   await loadMessages();
   await updateLoginState();
 }
 
 start();
+
 </script>
 </body>
 </html>
