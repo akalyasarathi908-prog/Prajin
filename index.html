@@ -368,8 +368,8 @@ db.auth.onAuthStateChange(()=>{
 });
 
 async function start(){
-  if(SUPABASE_URL.includes("https://dmnryyngzctrtkuebtbx.supabase.co/rest/v1/") ||
-     SUPABASE_KEY.includes("sb_publishable_0YOzV_uKLSMiRjpVuPSUJw_7CGvWb-X")){
+  if(SUPABASE_URL.includes("YOUR_") ||
+     SUPABASE_KEY.includes("YOUR_")){
     document.getElementById("status").textContent =
       "Add your Supabase URL and Publishable key in the code first.";
     buildCalendar();
